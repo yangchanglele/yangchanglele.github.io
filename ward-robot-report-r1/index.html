@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>查房机器人技术报告 · 第 1 轮架构与排版比选</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --ink: #000000;
+      --hi-yellow: #FFF3A1;
+      --hi-blue: #DCEEFB;
+      --font-main: 'LXGW WenKai', 'PingFang SC', 'Songti SC', 'Noto Serif SC', 'Microsoft YaHei', serif;
+      --font-num: 'Times New Roman', Georgia, serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #FFFFFF; color: #000000; opacity: 1;
+      font-family: var(--font-main);
+      font-size: 15px; line-height: 1.58;
+      -webkit-text-size-adjust: 100%;
+    }
+    button, input, textarea, select, dialog, a, a:visited {
+      background: #FFFFFF; color: #000000; opacity: 1;
+      font-family: var(--font-main);
+    }
+    .num {
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "zero" 0, "tnum" 1;
+    }
+    [hidden] { display: none !important; }
+
+    /* Sticky mobile navigation */
+    .top-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: #FFFFFF;
+      border-bottom: 1.6px solid #000000;
+      padding: 8px 10px;
+    }
+    .top-nav-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; flex-wrap: nowrap; overflow-x: auto;
+      gap: 6px; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .top-nav-inner::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      flex: 0 0 auto;
+      border: 1.2px solid #000000; border-radius: 3px;
+      padding: 6px 11px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      background: #FFFFFF; color: #000000;
+    }
+    .nav-btn.is-active {
+      background: var(--hi-yellow);
+      border-width: 1.8px;
+    }
+    .nav-btn.is-blue {
+      background: var(--hi-blue);
+    }
+
+    .wrap {
+      max-width: 1120px; margin: 0 auto;
+      padding: 14px 12px 48px;
+    }
+
+    /* Header */
+    .hero {
+      border-top: 2px solid #000000;
+      border-bottom: 1px solid #000000;
+      padding: 12px 0 10px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 6px; font-size: 19px; line-height: 1.32; font-weight: 700;
+    }
+    .hero p {
+      margin: 0 0 8px; font-size: 13.5px;
+    }
+    .hero-links {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .link-btn {
+      display: inline-block; text-decoration: none;
+      border: 1.2px solid #000000; border-radius: 3px;
+      padding: 5px 10px; font-size: 13px; font-weight: 700;
+      background: var(--hi-blue);
+    }
+
+    /* Scheme Panel */
+    .panel {
+      border: 1.4px solid #000000; padding: 12px;
+      margin-bottom: 16px; background: #FFFFFF;
+    }
+    .panel-head {
+      border-bottom: 1px solid #000000; padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .panel-title {
+      margin: 0 0 6px; font-size: 17px; font-weight: 700; line-height: 1.35;
+    }
+    .meta-tags {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .tag {
+      border: 1px solid #000000; padding: 2px 7px; font-size: 12.5px; font-weight: 700;
+      background: #FFFFFF;
+    }
+    .tag.hi-y { background: var(--hi-yellow); }
+    .tag.hi-b { background: var(--hi-blue); }
+
+    .summary-text { margin: 0 0 10px; font-size: 14px; }
+
+    /* Page Switcher Tabs inside Scheme */
+    .page-tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    }
+    .page-tab {
+      flex: 1 1 auto; min-width: 72px; text-align: center;
+      border: 1.2px solid #000000; border-radius: 3px;
+      padding: 7px 8px; font-size: 13px; font-weight: 700;
+      cursor: pointer; background: #FFFFFF;
+    }
+    .page-tab.is-active {
+      background: var(--hi-blue); border-width: 1.8px;
+    }
+
+    /* Image Frame */
+    .viewer-box {
+      border: 1.5px solid #000000; padding: 6px; background: #FFFFFF;
+      text-align: center; margin-bottom: 8px;
+    }
+    .viewer-box img {
+      display: block; width: 100%; height: auto;
+      max-height: 78vh; object-fit: contain; margin: 0 auto;
+      cursor: zoom-in;
+    }
+    .viewer-caption {
+      margin: 0 0 10px; font-size: 13.5px; padding: 6px 8px;
+      border-left: 2.5px solid #000000; background: #FFFFFF;
+    }
+    .viewer-actions {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .act-btn {
+      flex: 1 1 130px;
+      border: 1.4px solid #000000; border-radius: 3px;
+      padding: 8px 10px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; text-align: center;
+    }
+    .act-btn.primary { background: var(--hi-yellow); }
+    .act-btn.secondary { background: var(--hi-blue); }
+
+    .pros-list {
+      margin: 0 0 8px; padding-left: 1.2em; font-size: 13.5px;
+    }
+    .pros-list li { margin-bottom: 4px; }
+    .cost-note {
+      margin: 0; font-size: 13px; padding: 6px 8px;
+      border: 1px solid #000000; background: #FFFFFF;
+    }
+
+    /* Academic Three-Line Table */
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.cmp-table {
+      width: 100%; min-width: 620px; border-collapse: collapse;
+      border-top: 1.6px solid #000000; border-bottom: 1.6px solid #000000;
+      font-size: 13.5px;
+    }
+    table.cmp-table th, table.cmp-table td {
+      padding: 8px 7px; text-align: left; vertical-align: top;
+      border-bottom: 0.7px solid #000000;
+    }
+    table.cmp-table thead th {
+      border-bottom: 1.2px solid #000000; font-weight: 700;
+    }
+    table.cmp-table tr.row-rec td { background: var(--hi-yellow); }
+
+    /* Baseline Grid */
+    .base-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+    }
+    @media (min-width: 760px) {
+      .base-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .base-card { border: 1.2px solid #000000; padding: 8px; }
+    .base-card h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
+    .base-card img {
+      width: 100%; height: auto; border: 1px solid #000000;
+      display: block; margin-bottom: 6px; cursor: zoom-in;
+    }
+    .base-card p { margin: 0; font-size: 13px; }
+
+    /* Decision / Mix-and-Match Section */
+    .sec-title {
+      margin: 0 0 10px; font-size: 16.5px; font-weight: 700;
+      padding-bottom: 5px; border-bottom: 1.2px solid #000000;
+    }
+    .quick-row {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    @media (min-width: 680px) {
+      .quick-row { grid-template-columns: repeat(4, 1fr); }
+    }
+    .dim-group {
+      border: 1px solid #000000; padding: 9px 10px; margin-bottom: 10px;
+    }
+    .dim-group-title {
+      font-size: 13.5px; font-weight: 700; margin: 0 0 7px;
+    }
+    .radio-grid {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .radio-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid #000000; border-radius: 3px;
+      padding: 5px 9px; font-size: 13px; cursor: pointer;
+    }
+    .radio-pill.is-checked {
+      background: var(--hi-yellow); border-width: 1.6px; font-weight: 700;
+    }
+    .radio-pill input { margin: 0; accent-color: #000000; }
+
+    textarea.box-input {
+      width: 100%; border: 1.2px solid #000000; padding: 8px;
+      font-size: 13.5px; line-height: 1.5; resize: vertical;
+      margin-bottom: 10px;
+    }
+    .copy-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .copy-msg {
+      font-size: 13px; font-weight: 700;
+      padding: 4px 8px; border: 1px solid #000000; background: var(--hi-blue);
+    }
+
+    /* Fullscreen Lightbox Dialog */
+    dialog#zoom-dlg {
+      width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh;
+      margin: 0; padding: 0; border: none; background: #FFFFFF;
+    }
+    dialog#zoom-dlg::backdrop { background: #FFFFFF; }
+    .dlg-shell {
+      display: flex; flex-direction: column; height: 100%;
+    }
+    .dlg-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px; padding: 8px 10px; border-bottom: 1.5px solid #000000;
+    }
+    .dlg-title { font-size: 14px; font-weight: 700; }
+    .dlg-body {
+      flex: 1 1 auto; overflow: auto; -webkit-overflow-scrolling: touch;
+      padding: 8px; text-align: center; background: #FFFFFF;
+    }
+    .dlg-body img {
+      max-width: 100%; height: auto; border: 1px solid #000000;
+    }
+    .dlg-body img.is-zoomed {
+      max-width: none; width: 175%;
+    }
+    .dlg-foot {
+      padding: 7px 10px; border-top: 1px solid #000000; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav" aria-label="方案快速切换">
+    <div class="top-nav-inner" id="top-nav-bar"></div>
+  </nav>
+
+  <div class="wrap">
+    <header class="hero">
+      <h1>医院智能查房机器人集成系统技术报告 · 第 1 轮架构与排版比选</h1>
+      <p>同源真编译样张：整合桌面三份 PDF（B3 技术报告 <span class="num">121</span> 页 + CFJQR 结构图集 <span class="num">14</span> 页 + 云平台说明书 <span class="num">25</span> 页），全部采用纯黑 <span class="num">#000000</span> + 离线霞鹜文楷无损源工程重构。</p>
+      <div class="hero-links">
+        <a class="link-btn" href="ward-robot-r1-specimens.pdf" target="_blank" rel="noopener">下载/查看 16 页矢量方案册 PDF</a>
+        <button type="button" class="nav-btn is-active" id="jump-decide-btn">直接去底部拍板 / 混搭</button>
+      </div>
+    </header>
+
+    <main id="main-stage"></main>
+
+    <section class="panel" id="decide-section" aria-label="拍板与跨方案混搭">
+      <h2 class="sec-title">快速拍板与跨方案混搭（一键复制发回对话）</h2>
+      <div class="quick-row" id="quick-whole-btns"></div>
+      <div id="dim-pickers"></div>
+      <label for="extra-notes" style="display:block;font-size:13.5px;font-weight:700;margin-bottom:5px;">补充修改意见（可选，如删减某节、调整封面字段等）</label>
+      <textarea id="extra-notes" class="box-input" rows="2" placeholder="例如：封面用左文右机，其余全按 D-A，同步出盲审版，直接全量编译终稿"></textarea>
+      <label for="decision-text" style="display:block;font-size:13.5px;font-weight:700;margin-bottom:5px;">已生成的拍板指令</label>
+      <textarea id="decision-text" class="box-input" rows="5" readonly></textarea>
+      <div class="copy-bar">
+        <button type="button" class="act-btn primary" id="copy-btn">一键复制拍板指令</button>
+        <button type="button" class="act-btn" id="reset-btn">恢复默认推荐（D-A）</button>
+        <span class="copy-msg" id="copy-feedback" hidden></span>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="zoom-dlg" aria-labelledby="dlg-title">
+    <div class="dlg-shell">
+      <div class="dlg-head">
+        <span class="dlg-title" id="dlg-title">高清预览</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="nav-btn" id="dlg-prev">上一页</button>
+          <button type="button" class="nav-btn" id="dlg-next">下一页</button>
+          <button type="button" class="nav-btn is-blue" id="dlg-scale">放大 1.75×</button>
+          <button type="button" class="nav-btn is-active" id="dlg-close">关闭</button>
+        </div>
+      </div>
+      <div class="dlg-body" id="dlg-body">
+        <img id="dlg-img" src="" alt="全屏高清样张">
+      </div>
+      <div class="dlg-foot" id="dlg-caption"></div>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="app-data">{"schemes": [{"id": "D-A", "short": "D-A 推荐", "title": "D-A · 四篇贯通硬件先行专著版（推荐）", "recommended": true, "est_pages": "约 152 页 · 18 章 + 2 附录（零删减）", "summary": "第 I 篇总览与整机结构（前 15 页即见真机 CAD）→ 第 II 篇云端微服务与五端软件 → 第 III 篇机载具身控制与底层并发 → 第 IV 篇五端 4K 实景操作、上线 SOP 与实机联调；全量 BOM 与参数速查沉入附录 A/B。", "pros": ["核心证据前置：评委翻开前 15 页即可同时看清云边四层总架构与 CFJQR 真机三维结构", "独立纯白单页学术篇扉（含篇导语与本章导航表）+ 按章编号（图 2-1），150 页大部头极易定位", "零信息丢失：12 个结构碎章收拢为第 2–3 章，去重角色表与端口矩阵，临床操作手册仍可按篇顺读"], "cost": "篇幅约 152 页（含 4 页独立篇扉），属于完整珍藏专著体量。", "dims": {"arch": "四篇贯通（硬件先行 + 独立运维篇）", "cover": "经典居中双院徽庄重封面", "divider": "独立纯白单页学术篇扉", "ui": "独立第 IV 篇（44 幅 4K 界面成篇）", "num": "按章编号（图 2-1 / 表 2-1）"}, "pages": [{"tab": "P1 封面", "src": "img/a_p1.webp", "caption": "经典居中双院徽庄重封面：粗细双线、软硬一体副题与六行规范信息栏。"}, {"tab": "P2 总目录", "src": "img/a_p2.webp", "caption": "四篇双栏对称总目录：全书统一 4–6 字工程师短标题，附录 A/B 独立收口。"}, {"tab": "P3 篇扉页", "src": "img/a_p3.webp", "caption": "独立纯白单页学术篇扉：顶部双线 + 篇号大标题 + 篇导语与本章交付微表。"}, {"tab": "P4 正文页", "src": "img/a_p4.webp", "caption": "第 2 章硬件先行实景页：双视角 CAD 总图 + Struct-T1 质量汇总表 + 按章编号（图 2-1）。"}, {"tab": "2×2 全景", "src": "img/a_grid.webp", "caption": "D-A 四页整体节奏一览（点击全屏可自由双指缩放）。"}]}, {"id": "D-B", "short": "D-B 三证合一", "title": "D-B · 三证合一 4K 界面深度内嵌版", "recommended": false, "est_pages": "约 142 页 · 15 章 + 2 附录（去重最彻底）", "summary": "左文右机工程典藏封面；取消独立云平台操作章节，将 44 张 4K Retina 真机界面按业务拆分内嵌至对应软件章节，形成“架构框图 + Code 源码 + 4K 实拍界面”同章三重互证。", "pros": ["左文右机封面第一眼即见 CFJQR 实体整机三维渲染，视觉辨识度极高", "去重最彻底：读到某项源码机制（如蓝牙防覆写守卫）紧接就是对应 4K 真机界面实拍", "流式双线篇眉通栏省去整页篇扉，全书更紧凑（约 142 页）"], "cost": "44 张界面按机制打散至各软件章，不再保留按岗位顺读的独立操作手册章节。", "dims": {"arch": "四篇 15 章（4K 界面深嵌对应软件章）", "cover": "左文右机工程典藏封面", "divider": "紧凑流式双线篇眉通栏", "ui": "拆入对应软件机制章同页互证", "num": "按章编号（图 5-6 / Code 5-4）"}, "pages": [{"tab": "P1 封面", "src": "img/b_p1.webp", "caption": "左文右机工程典藏封面：左栏标题与核心规格表 + 右栏 CFJQR 等轴测真机主视觉。"}, {"tab": "P2 总目录", "src": "img/b_p2.webp", "caption": "紧凑 15 章双栏总目录：4K 界面内嵌标注清晰，第 15 章汇总上线 SOP 与联调。"}, {"tab": "P3 篇眉章首", "src": "img/b_p3.webp", "caption": "紧凑双线篇眉通栏 + 整机机电分层架构与三向正交/剖面组合。"}, {"tab": "P4 三证同页", "src": "img/b_p4.webp", "caption": "源码 + 4K 实拍界面同页互证：Code 5-4 蓝牙防覆写守卫紧接机载护士端 4K 实拍界面。"}, {"tab": "2×2 全景", "src": "img/b_grid.webp", "caption": "D-B 四页整体节奏一览（点击全屏可自由双指缩放）。"}]}, {"id": "D-C", "short": "D-C 三卷并立", "title": "D-C · 三卷并立多学科评委直达版", "recommended": false, "est_pages": "约 156 页 · 18 章 + 2 附录（保留原 B3 序）", "summary": "总摘要后单设 1 页“整机形态与核心指标全景速览”；正文分上篇·软件（保留原 B3 第 1–12 章序零打乱）、中篇·机械（第 13–14 章）、下篇·云平台运维（第 15–17 章）与终章·实机联调（第 18 章）。", "pros": ["专为挑战杯多学科交叉评委设计：软件/机械/临床三类专家可按卷直达对应章节", "最大限度保留原 121 页技术报告已打磨成熟的逻辑主线与引用体系", "左侧 2.4 pt 纯黑竖线现代工程卷扉卡极具国际顶刊专著质感"], "cost": "机械正文排在后半册（依赖总摘要后的 1 页整机全景速览补足首印印象）。", "dims": {"arch": "三卷并立（保留 B3 原序 + 前置全景速览）", "cover": "经典双院徽 + 三卷导航框封面", "divider": "左侧 2.4 pt 纯黑竖线现代卷扉卡", "ui": "独立下篇（第 15–17 章）", "num": "全文流水号（图 1–98 / 表 1–44）"}, "pages": [{"tab": "P1 封面", "src": "img/c_p1.webp", "caption": "三卷联合封面：居中庄重版式配纯黑三栏卷册导航条（上软件/中机械/下运维）。"}, {"tab": "P2 全景速览", "src": "img/c_p2.webp", "caption": "置顶 1 页全景速览：前后双轴测真机图 + 三卷量化指标与多学科评审索引表。"}, {"tab": "P3 现代卷扉", "src": "img/c_p3.webp", "caption": "左侧 2.4 pt 纯黑竖线现代卷扉卡：卷号、导语与本卷核心图幅索引一目了然。"}, {"tab": "P4 流水编号", "src": "img/c_p4.webp", "caption": "全文流水编号实景页（图 66 / 图 67）：静载荷传递链与 213 颗紧固件定量统计。"}, {"tab": "2×2 全景", "src": "img/c_grid.webp", "caption": "D-C 四页整体节奏一览（点击全屏可自由双指缩放）。"}]}, {"id": "D-D", "short": "D-D 精炼网评", "title": "D-D · 图解剖析精炼国赛网评版", "recommended": false, "est_pages": "约 98–110 页（篇幅压减约 35%）", "summary": "面向网评专家 5–10 分钟快速初筛：双视窗展台封面（左真机右架构）+ 前置 2×2 五端 4K 界面证据矩阵；精简重复过渡语与次要界面，完整长表（36 表/全量 BOM/故障矩阵）悉数归入附录。", "pros": ["总页数压缩至 100 页左右，PDF 文件体积更轻、手机及网评系统打开翻阅最快", "双视窗展台封面 + 2×2 界面矩阵前置 + 实心黑块章号徽章，扫读锚定效率最高", "核心架构图、算法、BOM 与实测数据 100% 保留，仅精炼重复段落与辅助界面"], "cost": "需要对原 121 页技术报告的部分展开段及 44 张界面中的次要表单页做精选合并。", "dims": {"arch": "精炼评审架构（压缩约 35% + 矩阵前置）", "cover": "顶部双院徽 + 双视窗展台封面", "divider": "实心黑块章号徽章 + 高密流式", "ui": "2×2 紧凑拼版精选核心界面", "num": "按章编号（图 2-1 / 表 8-1）"}, "pages": [{"tab": "P1 封面", "src": "img/d_p1.webp", "caption": "双视窗展台封面：左栏 CFJQR 整机三维总装 + 右栏云边四层系统架构同框呈现。"}, {"tab": "P2 四联矩阵", "src": "img/d_p2.webp", "caption": "五端 4K 真机界面 2×2 四联实证板 + 三份源 PDF 篇幅压减与附录分流对照表。"}, {"tab": "P3 黑块章首", "src": "img/d_p3.webp", "caption": "实心黑块章号徽章（02）+ 四向正交立面图与 YZ/XY 全剖面紧凑高密混排。"}, {"tab": "P4 高密机制", "src": "img/d_p4.webp", "caption": "三级双栈 BLE 自愈框图 + 三类鱼跃蓝牙外设 GATT 规格高密单页对照。"}, {"tab": "2×2 全景", "src": "img/d_grid.webp", "caption": "D-D 四页整体节奏一览（点击全屏可自由双指缩放）。"}]}], "baseline": [{"title": "原件 1 · B3 技术报告（121 页）", "src": "img/base_1.webp", "desc": "13 章 / 56 矢量图 / 45 Code / 15 Algorithm；缺少实体机械图与真实 4K 界面。"}, {"title": "原件 2 · CFJQR 结构图集（14 页）", "src": "img/base_2.webp", "desc": "24 CAD 图板 + 4 矢量图 + 全量 BOM；12 个 1 页碎章、无页眉、长标题。"}, {"title": "原件 3 · 云平台说明书（25 页）", "src": "img/base_3.webp", "desc": "44 张 4K 真实界面 + 5 矢量图 + 上线 SOP；第 1 章与主报告存在角色/端口重叠。"}]}</script>
+  <script>
+    (function () {
+      'use strict';
+      var DATA = JSON.parse(document.getElementById('app-data').textContent);
+      var state = {
+        activeTab: 'D-A',
+        pageIdxByScheme: { 'D-A': 0, 'D-B': 0, 'D-C': 0, 'D-D': 0 },
+        sel: {
+          arch: 'D-A（四篇贯通 · 硬件先行）',
+          cover: 'D-A（经典居中双院徽）',
+          divider: 'D-A（独立纯白学术篇扉）',
+          numbering: '按章编号（图 2-1，推荐）',
+          blind: '同步产出正式版 + 盲审版（推荐）',
+          title: '医院智能查房机器人集成系统（延续三文档统一）'
+        },
+        wholePreset: 'D-A',
+        dlgList: [],
+        dlgIdx: 0,
+        dlgZoomed: false
+      };
+
+      var DIMS = [
+        {
+          key: 'arch', label: '1. 宏观篇章与 4K 界面归位',
+          opts: [
+            'D-A（四篇贯通 · 硬件先行）',
+            'D-B（三证合一 · 4K 界面深嵌软件章）',
+            'D-C（三卷并立 · 保留原 B3 顺序）',
+            'D-D（精炼国赛网评版 · 约 100 页）'
+          ]
+        },
+        {
+          key: 'cover', label: '2. 封面视觉构图',
+          opts: [
+            'D-A（经典居中双院徽）',
+            'D-B（左文右机工程典藏）',
+            'D-C（经典封面 + 三卷导航框）',
+            'D-D（双视窗展台：左真机右架构）'
+          ]
+        },
+        {
+          key: 'divider', label: '3. 篇分隔与章首风格',
+          opts: [
+            'D-A（独立纯白学术篇扉）',
+            'D-B（紧凑双线篇眉通栏）',
+            'D-C（左侧 2.4pt 竖线现代卷扉）',
+            'D-D（实心黑块章号徽章）'
+          ]
+        },
+        {
+          key: 'numbering', label: '4. 图表与代码编号',
+          opts: [
+            '按章编号（图 2-1，推荐）',
+            '全文流水号（图 1–98）'
+          ]
+        },
+        {
+          key: 'blind', label: '5. 是否同步产出盲审版',
+          opts: [
+            '同步产出正式版 + 盲审版（推荐）',
+            '仅需正式版（含校徽院名）'
+          ]
+        },
+        {
+          key: 'title', label: '6. 封面主标题口径',
+          opts: [
+            '医院智能查房机器人集成系统（延续三文档统一）',
+            '“智慧医眼”——医院智能查房机器人集成系统'
+          ]
+        }
+      ];
+
+      var WHOLE_MAP = {
+        'D-A': { arch: DIMS[0].opts[0], cover: DIMS[1].opts[0], divider: DIMS[2].opts[0], numbering: DIMS[3].opts[0] },
+        'D-B': { arch: DIMS[0].opts[1], cover: DIMS[1].opts[1], divider: DIMS[2].opts[1], numbering: DIMS[3].opts[0] },
+        'D-C': { arch: DIMS[0].opts[2], cover: DIMS[1].opts[2], divider: DIMS[2].opts[2], numbering: DIMS[3].opts[1] },
+        'D-D': { arch: DIMS[0].opts[3], cover: DIMS[1].opts[3], divider: DIMS[2].opts[3], numbering: DIMS[3].opts[0] }
+      };
+
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (typeof text === 'string') n.textContent = text;
+        return n;
+      }
+
+      function renderNav() {
+        var bar = document.getElementById('top-nav-bar');
+        bar.textContent = '';
+        var tabs = DATA.schemes.map(function (s) { return { id: s.id, label: s.short }; });
+        tabs.push({ id: 'COMPARE', label: '四方案总表' });
+        tabs.push({ id: 'BASELINE', label: '原三份基线' });
+        tabs.forEach(function (t) {
+          var b = el('button', 'nav-btn' + (state.activeTab === t.id ? ' is-active' : ''), t.label);
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            state.activeTab = t.id;
+            renderNav();
+            renderStage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          bar.appendChild(b);
+        });
+      }
+
+      function openZoom(list, idx) {
+        state.dlgList = list;
+        state.dlgIdx = idx;
+        state.dlgZoomed = false;
+        updateZoom();
+        document.getElementById('zoom-dlg').showModal();
+      }
+
+      function updateZoom() {
+        var item = state.dlgList[state.dlgIdx];
+        if (!item) return;
+        document.getElementById('dlg-title').textContent = item.title + '（' + (state.dlgIdx + 1) + '/' + state.dlgList.length + '）';
+        var img = document.getElementById('dlg-img');
+        img.src = item.src;
+        img.alt = item.title;
+        img.classList.toggle('is-zoomed', state.dlgZoomed);
+        document.getElementById('dlg-scale').textContent = state.dlgZoomed ? '恢复适应屏幕' : '放大 1.75×';
+        document.getElementById('dlg-caption').textContent = item.caption || '';
+      }
+
+      function renderScheme(s) {
+        var sec = el('section', 'panel');
+        var head = el('div', 'panel-head');
+        head.appendChild(el('h2', 'panel-title', s.title));
+        var tags = el('div', 'meta-tags');
+        if (s.recommended) tags.appendChild(el('span', 'tag hi-y', '推荐优先看'));
+        tags.appendChild(el('span', 'tag hi-b', s.est_pages));
+        tags.appendChild(el('span', 'tag', s.dims.cover));
+        tags.appendChild(el('span', 'tag', s.dims.num));
+        head.appendChild(tags);
+        sec.appendChild(head);
+
+        sec.appendChild(el('p', 'summary-text', s.summary));
+
+        var pIdx = state.pageIdxByScheme[s.id] || 0;
+        var pTabs = el('div', 'page-tabs');
+        s.pages.forEach(function (pg, i) {
+          var tb = el('button', 'page-tab' + (i === pIdx ? ' is-active' : ''), pg.tab);
+          tb.type = 'button';
+          tb.addEventListener('click', function () {
+            state.pageIdxByScheme[s.id] = i;
+            renderStage();
+          });
+          pTabs.appendChild(tb);
+        });
+        sec.appendChild(pTabs);
+
+        var cur = s.pages[pIdx];
+        var vBox = el('div', 'viewer-box');
+        var img = document.createElement('img');
+        img.src = cur.src;
+        img.alt = s.id + ' ' + cur.tab;
+        img.loading = 'eager';
+        img.addEventListener('click', function () {
+          openZoom(s.pages.map(function (p) {
+            return { title: s.id + ' · ' + p.tab, src: p.src, caption: p.caption };
+          }), pIdx);
+        });
+        vBox.appendChild(img);
+        sec.appendChild(vBox);
+
+        sec.appendChild(el('p', 'viewer-caption', cur.caption));
+
+        var acts = el('div', 'viewer-actions');
+        var zBtn = el('button', 'act-btn secondary', '全屏放大看细节');
+        zBtn.type = 'button';
+        zBtn.addEventListener('click', function () {
+          openZoom(s.pages.map(function (p) {
+            return { title: s.id + ' · ' + p.tab, src: p.src, caption: p.caption };
+          }), pIdx);
+        });
+        var pickBtn = el('button', 'act-btn primary', '选用整套 ' + s.id + '（去拍板）');
+        pickBtn.type = 'button';
+        pickBtn.addEventListener('click', function () {
+          applyWhole(s.id);
+          document.getElementById('decide-section').scrollIntoView({ behavior: 'smooth' });
+        });
+        acts.appendChild(zBtn);
+        acts.appendChild(pickBtn);
+        sec.appendChild(acts);
+
+        var ul = el('ul', 'pros-list');
+        s.pros.forEach(function (pt) { ul.appendChild(el('li', '', pt)); });
+        sec.appendChild(ul);
+        sec.appendChild(el('p', 'cost-note', '注意与代价：' + s.cost));
+        return sec;
+      }
+
+      function renderCompareTable() {
+        var sec = el('section', 'panel');
+        sec.appendChild(el('h2', 'sec-title', '四套方案核心差异对照总表（横向可滑动）'));
+        var sc = el('div', 'table-scroll');
+        var tbl = el('table', 'cmp-table');
+        var thead = document.createElement('thead');
+        var htr = document.createElement('tr');
+        ['方案', '宏观架构与阅读顺序', '封面构图', '篇分隔 / 章首', '4K 界面归位', '编号与体量'].forEach(function (h) {
+          htr.appendChild(el('th', '', h));
+        });
+        thead.appendChild(htr);
+        tbl.appendChild(thead);
+        var tbody = document.createElement('tbody');
+        DATA.schemes.forEach(function (s) {
+          var tr = el('tr', s.recommended ? 'row-rec' : '');
+          tr.appendChild(el('td', '', s.short));
+          tr.appendChild(el('td', '', s.dims.arch));
+          tr.appendChild(el('td', '', s.dims.cover));
+          tr.appendChild(el('td', '', s.dims.divider));
+          tr.appendChild(el('td', '', s.dims.ui));
+          tr.appendChild(el('td', '', s.dims.num + '｜' + s.est_pages));
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        sc.appendChild(tbl);
+        sec.appendChild(sc);
+        return sec;
+      }
+
+      function renderBaseline() {
+        var sec = el('section', 'panel');
+        sec.appendChild(el('h2', 'sec-title', '原桌面三份独立 PDF 只读基线对照（点击可放大）'));
+        var grid = el('div', 'base-grid');
+        var list = DATA.baseline.map(function (b) {
+          return { title: b.title, src: b.src, caption: b.desc };
+        });
+        DATA.baseline.forEach(function (b, idx) {
+          var card = el('div', 'base-card');
+          card.appendChild(el('h3', '', b.title));
+          var img = document.createElement('img');
+          img.src = b.src; img.alt = b.title; img.loading = 'lazy';
+          img.addEventListener('click', function () { openZoom(list, idx); });
+          card.appendChild(img);
+          card.appendChild(el('p', '', b.desc));
+          grid.appendChild(card);
+        });
+        sec.appendChild(grid);
+        return sec;
+      }
+
+      function renderStage() {
+        var stage = document.getElementById('main-stage');
+        stage.textContent = '';
+        if (state.activeTab === 'COMPARE') {
+          stage.appendChild(renderCompareTable());
+        } else if (state.activeTab === 'BASELINE') {
+          stage.appendChild(renderBaseline());
+        } else {
+          var found = DATA.schemes.find(function (x) { return x.id === state.activeTab; }) || DATA.schemes[0];
+          stage.appendChild(renderScheme(found));
+        }
+      }
+
+      function applyWhole(id) {
+        var preset = WHOLE_MAP[id];
+        if (!preset) return;
+        state.wholePreset = id;
+        state.sel.arch = preset.arch;
+        state.sel.cover = preset.cover;
+        state.sel.divider = preset.divider;
+        state.sel.numbering = preset.numbering;
+        renderDecisionUI();
+      }
+
+      function checkWholeMatch() {
+        var matched = '';
+        Object.keys(WHOLE_MAP).forEach(function (id) {
+          var p = WHOLE_MAP[id];
+          if (state.sel.arch === p.arch && state.sel.cover === p.cover && state.sel.divider === p.divider && state.sel.numbering === p.numbering) {
+            matched = id;
+          }
+        });
+        state.wholePreset = matched;
+      }
+
+      function updateDecisionText() {
+        var lines = [];
+        lines.push('【查房机器人一体化技术报告 · 第 1 轮选型拍板】');
+        if (state.wholePreset) {
+          lines.push('整套采用方案：' + state.wholePreset);
+        } else {
+          lines.push('跨方案混搭组合：');
+        }
+        lines.push('- 宏观架构：' + state.sel.arch);
+        lines.push('- 封面构图：' + state.sel.cover);
+        lines.push('- 篇扉章首：' + state.sel.divider);
+        lines.push('- 图表编号：' + state.sel.numbering);
+        lines.push('- 盲审版本：' + state.sel.blind);
+        lines.push('- 封面标题：' + state.sel.title);
+        var notes = (document.getElementById('extra-notes').value || '').trim();
+        if (notes) lines.push('- 补充意见：' + notes);
+        lines.push('请按此锁定配置直接推进全量整合编译与五门自动化验收。');
+        document.getElementById('decision-text').value = lines.join('\n');
+      }
+
+      function renderDecisionUI() {
+        var qRow = document.getElementById('quick-whole-btns');
+        qRow.textContent = '';
+        ['D-A', 'D-B', 'D-C', 'D-D'].forEach(function (id) {
+          var b = el('button', 'nav-btn' + (state.wholePreset === id ? ' is-active' : ''), '整套 ' + id + (id === 'D-A' ? '（推荐）' : ''));
+          b.type = 'button';
+          b.addEventListener('click', function () { applyWhole(id); });
+          qRow.appendChild(b);
+        });
+
+        var wrap = document.getElementById('dim-pickers');
+        wrap.textContent = '';
+        DIMS.forEach(function (d) {
+          var grp = el('div', 'dim-group');
+          grp.appendChild(el('p', 'dim-group-title', d.label));
+          var rg = el('div', 'radio-grid');
+          d.opts.forEach(function (opt) {
+            var checked = state.sel[d.key] === opt;
+            var lbl = el('label', 'radio-pill' + (checked ? ' is-checked' : ''));
+            var inp = document.createElement('input');
+            inp.type = 'radio'; inp.name = 'dim_' + d.key; inp.value = opt; inp.checked = checked;
+            inp.addEventListener('change', function () {
+              state.sel[d.key] = opt;
+              checkWholeMatch();
+              renderDecisionUI();
+            });
+            lbl.appendChild(inp);
+            lbl.appendChild(document.createTextNode(opt));
+            rg.appendChild(lbl);
+          });
+          grp.appendChild(rg);
+          wrap.appendChild(grp);
+        });
+        updateDecisionText();
+      }
+
+      document.getElementById('extra-notes').addEventListener('input', updateDecisionText);
+      document.getElementById('jump-decide-btn').addEventListener('click', function () {
+        document.getElementById('decide-section').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('reset-btn').addEventListener('click', function () {
+        document.getElementById('extra-notes').value = '';
+        state.sel.blind = DIMS[4].opts[0];
+        state.sel.title = DIMS[5].opts[0];
+        applyWhole('D-A');
+      });
+      document.getElementById('copy-btn').addEventListener('click', function () {
+        var box = document.getElementById('decision-text');
+        var fb = document.getElementById('copy-feedback');
+        function ok(msg) { fb.textContent = msg; fb.hidden = false; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box.value).then(
+            function () { ok('已复制，直接回到聊天框粘贴发送即可'); },
+            function () { box.select(); ok('已全选上方指令，长按复制即可'); }
+          );
+        } else {
+          box.select(); ok('已全选上方指令，长按复制即可');
+        }
+      });
+
+      document.getElementById('dlg-prev').addEventListener('click', function () {
+        state.dlgIdx = (state.dlgIdx - 1 + state.dlgList.length) % state.dlgList.length;
+        state.dlgZoomed = false;
+        updateZoom();
+      });
+      document.getElementById('dlg-next').addEventListener('click', function () {
+        state.dlgIdx = (state.dlgIdx + 1) % state.dlgList.length;
+        state.dlgZoomed = false;
+        updateZoom();
+      });
+      document.getElementById('dlg-scale').addEventListener('click', function () {
+        state.dlgZoomed = !state.dlgZoomed;
+        updateZoom();
+      });
+      document.getElementById('dlg-close').addEventListener('click', function () {
+        document.getElementById('zoom-dlg').close();
+      });
+
+      renderNav();
+      renderStage();
+      renderDecisionUI();
+    })();
+  </script>
+</body>
+</html>
